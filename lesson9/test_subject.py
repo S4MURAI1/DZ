@@ -1,13 +1,14 @@
-import pytest
 from sqlalchemy import text
 
 from db import engine
+
 
 def get_new_subject_id(connection):
     result = connection.execute(
         text("SELECT COALESCE(MAX(subject_id), 0) + 1 FROM subject")
     )
     return result.scalar()
+
 
 def test_create_subject():
     with engine.begin() as connection:
@@ -19,7 +20,7 @@ def test_create_subject():
                     INSERT INTO subject (subject_id, subject_title)
                     VALUES (:id, :title)
                 """),
-                {"id": subject_id, "title": "Test Subject"}
+                {"id": subject_id, "title": "Test Subject"},
             )
 
             result = connection.execute(
@@ -28,7 +29,7 @@ def test_create_subject():
                     FROM subject
                     WHERE subject_id = :id
                 """),
-                {"id": subject_id}
+                {"id": subject_id},
             )
 
             assert result.scalar() == "Test Subject"
@@ -36,8 +37,9 @@ def test_create_subject():
         finally:
             connection.execute(
                 text("DELETE FROM subject WHERE subject_id = :id"),
-                {"id": subject_id}
+                {"id": subject_id},
             )
+
 
 def test_update_subject():
     with engine.begin() as connection:
@@ -49,7 +51,7 @@ def test_update_subject():
                     INSERT INTO subject (subject_id, subject_title)
                     VALUES (:id, :title)
                 """),
-                {"id": subject_id, "title": "Old Subject"}
+                {"id": subject_id, "title": "Old Subject"},
             )
 
             connection.execute(
@@ -58,7 +60,7 @@ def test_update_subject():
                     SET subject_title = :title
                     WHERE subject_id = :id
                 """),
-                {"id": subject_id, "title": "New Subject"}
+                {"id": subject_id, "title": "New Subject"},
             )
 
             result = connection.execute(
@@ -67,7 +69,7 @@ def test_update_subject():
                     FROM subject
                     WHERE subject_id = :id
                 """),
-                {"id": subject_id}
+                {"id": subject_id},
             )
 
             assert result.scalar() == "New Subject"
@@ -75,8 +77,9 @@ def test_update_subject():
         finally:
             connection.execute(
                 text("DELETE FROM subject WHERE subject_id = :id"),
-                {"id": subject_id}
+                {"id": subject_id},
             )
+
 
 def test_delete_subject():
     with engine.begin() as connection:
@@ -88,7 +91,7 @@ def test_delete_subject():
                     INSERT INTO subject (subject_id, subject_title)
                     VALUES (:id, :title)
                 """),
-                {"id": subject_id, "title": "Delete Subject"}
+                {"id": subject_id, "title": "Delete Subject"},
             )
 
             connection.execute(
@@ -96,7 +99,7 @@ def test_delete_subject():
                     DELETE FROM subject
                     WHERE subject_id = :id
                 """),
-                {"id": subject_id}
+                {"id": subject_id},
             )
 
             result = connection.execute(
@@ -105,7 +108,7 @@ def test_delete_subject():
                     FROM subject
                     WHERE subject_id = :id
                 """),
-                {"id": subject_id}
+                {"id": subject_id},
             )
 
             assert result.scalar() == 0
@@ -113,5 +116,5 @@ def test_delete_subject():
         finally:
             connection.execute(
                 text("DELETE FROM subject WHERE subject_id = :id"),
-                {"id": subject_id}
+                {"id": subject_id},
             )
